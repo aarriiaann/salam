@@ -1,0 +1,26 @@
+name: Download Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'Video URL (Twitter, YouTube, Instagram, etc.)'
+        required: true
+        default: ''
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get video with yt-dlp
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-pip
+          pip install yt-dlp
+          yt-dlp -o "video.%(ext)s" "${{ github.event.inputs.url }}"
+      
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-file
+          path: video.*
